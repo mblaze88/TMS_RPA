@@ -50,6 +50,8 @@ const char* UnsafeAction(Player* player,const RE::ActorState* state)
     if (player->IsBlocking() || player->IsAttacking() || state->actorState2.wantBlocking ||
         state->GetAttackState()!=RE::ATTACK_STATE_ENUM::kNone) return "block_or_attack";
     if (state->GetWeaponState()!=RE::WEAPON_STATE::kSheathed) return "weapon_action";
+    // Modified 2026-12-26 (unofficial): no gestures while a torch is equipped.
+    if (const auto* left=player->GetEquippedObject(true); left && left->Is(RE::FormType::Light)) return "torch";
     if (state->IsSwimming() || state->IsFlying() || player->IsInMidair() || player->IsInJumpState())
         return "air_or_swim";
     if (player->GetCurrentScene() || player->IsAnimationDriven()) return "scene_or_animation_driven";
