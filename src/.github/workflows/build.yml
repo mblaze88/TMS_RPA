@@ -1,0 +1,25 @@
+name: build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Get vcpkg
+        shell: pwsh
+        run: |
+          git clone https://github.com/microsoft/vcpkg C:\v
+          C:\v\bootstrap-vcpkg.bat -disableMetrics
+      - name: Build
+        shell: pwsh
+        run: |
+          $env:VCPKG_ROOT = "C:\v"
+          cmake --preset release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build --preset release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TMS_RPA
+          path: build/release/TMS_RPA.dll
+ 
